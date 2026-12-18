@@ -20,11 +20,11 @@ function element(selector) {
   return elements.get(selector);
 }
 const listeners = {};
-const sandbox = { console, Math, Set, document: { querySelector: element, querySelectorAll: () => [], addEventListener(type, fn) { listeners[type] = fn; } },
+const sandbox = { console, Math, Set, Image: class { constructor() { this.complete = false; } }, document: { querySelector: element, querySelectorAll: () => [], addEventListener(type, fn) { listeners[type] = fn; } },
   window: { addEventListener() {} }, requestAnimationFrame() {} };
 let source = fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8');
 source = source.replace(/\}\)\(\);\s*$/, `globalThis.testGame = {
-  generate, distances, begin, update, draw, toggle, interact,
+  generate, distances, begin, update, draw, toggle, interact, guideFor,
   get state() { return { map, player, player2, coop, monster, fuses, exit, generator, powered, battery, light, running, paused }; },
   setElapsed(value) { elapsed = value; }
 }; })();`);
@@ -38,6 +38,10 @@ for (let i = 0; i < 300; i++) {
   const distances = game.distances(1, 1);
   assert.equal(fuses.length, 3);
   assert.equal(new Set(fuses.map(f => `${f.x},${f.y}`)).size, 3);
+  const guide = game.guideFor(game.state.player);
+  assert.equal(guide.label, 'FUSIBLE');
+  assert.ok(guide.distance >= 0);
+  assert.equal(map[Math.floor(guide.y)][Math.floor(guide.x)], 0);
   for (const point of [...fuses, exit, game.state.generator]) {
     assert.equal(map[point.y][point.x], 0);
     assert.ok(distances[point.y][point.x] >= 0);
@@ -101,6 +105,14 @@ listeners.keydown({key: 'w', preventDefault() {}});
 game.update(.1);
 listeners.keyup({key: 'w'});
 assert.ok(Math.hypot(game.state.player.x - position.x, game.state.player.y - position.y) > 0);
+const stamina = game.state.player.stamina;
+listeners.keydown({key: 'Shift', preventDefault() {}});
+listeners.keydown({key: 'w', preventDefault() {}});
+game.update(.1);
+listeners.keyup({key: 'w'}); listeners.keyup({key: 'Shift'});
+assert.ok(game.state.player.stamina < stamina, 'sprinting consumes energy');
+const spent = game.state.player.stamina; game.update(.1);
+assert.ok(game.state.player.stamina > spent, 'energy recovers at rest');
 game.toggle();
 assert.equal(game.state.light, false);
 game.draw();
