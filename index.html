@@ -525,7 +525,7 @@
       <div class="hero-eyebrow"><span class="iconify" data-icon="lucide:ghost" data-width="15"></span>Creado por Gh0st</div>
       <h1 class="hero-title"><span class="line1">Tu portal de</span><span class="line2">juegos infinitos</span></h1>
       <p class="hero-sub">Juega, gana XP, sube de nivel y desbloquea cosméticos épicos.</p>
-      <a class="hero-featured" href="La%20Ultima%20Luz/index.html">👻 Nuevo juego de terror: La última luz →</a>
+      <a class="hero-featured" href="La%20Ultima%20Luz/index.html">👻 Nuevo juego de terror: La última zona →</a>
       <div class="hero-stats">
         <div class="hero-stat"><div class="live-pill"><div class="live-dot"></div><span id="online-count">—</span></div><div class="hero-stat-label">En línea</div></div>
         <div class="hero-stat"><div class="hero-stat-val" id="visits-count">—</div><div class="hero-stat-label">Visitas</div></div>
@@ -909,7 +909,7 @@ window.toggleTheme=toggleTheme; window.setAccent=setAccent; window.toggleReduceM
 
 /* ═══════════ JUEGOS ═══════════ */
 const GAMES = [
-  { name:"La última luz", path:"La Ultima Luz/index.html", icon:"La Ultima Luz/portada.png", isImage:true, color:"#a3c879", category:"terror", tag:"Nuevo" },
+  { name:"La última zona", path:"La Ultima Luz/index.html", icon:"La Ultima Luz/portada.png", isImage:true, color:"#a3c879", category:"terror", tag:"Nuevo" },
   { name:"Pets and Money", path:"Pets and Money/index.html", icon:"Pets and Money/pets.webp", isImage:true, color:"#f59e0b", category:"casual", tag:"Popular" },
   { name:"Grow a Garden", path:"Grow a Garden/index.html", icon:"Grow a Garden/ICON.png", isImage:true, color:"#f59e0b", category:"casual", tag:"Popular" },
   { name:"Ultimo Nucleo", path:"Ultimo Nucleo/index.html", icon:"Ultimo Nucleo/icon.png", isImage:true, color:"#f59e0b", category:"casual", tag:"Retro" },
@@ -953,7 +953,8 @@ const GAMES = [
   { name:"2 Jugadores", path:"2-Player/index.html", icon:"2-Player/2 player.jfif", isImage:true, color:"#f59e0b", category:"accion", tag:"Popular" },
   { name:"Vende limones", path:"Sell-Lemons/index.html", icon:"Sell-Lemons/noFilter.webp", isImage:true, color:"#f59e0b", category:"casual", tag:"Popular" }
 ];
-GAMES.forEach(g => g.id = g.name.replace(/[^a-zA-Z0-9]/g,'_'));
+// Preserve the existing favorites and likes when the game is renamed.
+GAMES.forEach(g => g.id = g.path === 'La Ultima Luz/index.html' ? 'La__ltima_luz' : g.name.replace(/[^a-zA-Z0-9]/g,'_'));
 
 /* ═══════════ SHOP (TODAS LAS SKINS) ═══════════ */
 const SHOP_ITEMS = [

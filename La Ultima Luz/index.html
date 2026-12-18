@@ -2,19 +2,20 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>La última luz</title>
+<title>La última zona</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="shell">
   <header><a href="../index.html" class="back">← VOLVER</a><div class="brand">ESTACIÓN <span>09</span></div><div class="status"><i></i> SEÑAL INESTABLE</div></header>
-  <section class="game-wrap" aria-label="Juego La última luz">
+  <section class="game-wrap" aria-label="Juego La última zona">
     <canvas id="game" width="1000" height="650" aria-label="Laberinto de la estación"></canvas>
     <div class="grain"></div>
-    <div class="hud" id="hud" hidden><div><small>OBJETIVO</small><strong>FUSIBLES <span id="fuses">0 / 3</span></strong></div><div class="battery"><small>LINTERNA <span id="batteryText">100%</span></small><div class="bar"><div id="batteryFill"></div></div></div></div>
-    <div class="message" id="message" aria-live="polite"></div>
-    <div class="overlay" id="overlay"><div class="intro"><div class="eyebrow">UNA EXPERIENCIA DE SUPERVIVENCIA</div><div class="number">09 / ARCHIVO PERDIDO</div><h1>LA ÚLTIMA<br><em>LUZ</em><span>.</span></h1><p>La estación está vacía. O eso creías.<br>Encuentra los tres fusibles y llega a la salida antes de que <b>ella</b> te encuentre.</p><div class="instructions"><div><b>WASD / ↑↓</b><span>Caminar</span></div><div><b>ESPACIO</b><span>Apagar / recargar</span></div><div><b>← / →</b><span>Girar la cámara</span></div></div><button id="start">ENTRAR EN LA ESTACIÓN <span>→</span></button><small>RECOMENDADO: AURICULARES · CONTIENE SUSTOS</small></div></div>
-    <div class="touch" id="touch" hidden><div class="pad"><button data-key="ArrowUp" aria-label="Arriba">▲</button><div><button data-key="ArrowLeft" aria-label="Girar a la izquierda">◀</button><button data-key="ArrowDown" aria-label="Abajo">▼</button><button data-key="ArrowRight" aria-label="Girar a la derecha">▶</button></div></div><button class="light-btn" id="lightBtn" aria-label="Encender o apagar linterna">☼</button></div>
+    <div class="hud" id="hud" hidden><div><small>OBJETIVO</small><strong id="mission">01 · ENCUENTRA LOS FUSIBLES <span id="fuses">0 / 3</span></strong></div><div class="battery"><small>LINTERNA <span id="batteryText">100%</span></small><div class="bar"><div id="batteryFill"></div></div></div></div>
+    <div class="message" id="message" aria-live="polite"></div><div class="player-labels" id="playerLabels" hidden><span>JUGADOR 01</span><span>JUGADOR 02</span></div>
+    <div class="overlay" id="overlay"><div class="intro"><div class="eyebrow">UNA EXPERIENCIA DE SUPERVIVENCIA</div><div class="number">09 / ARCHIVO PERDIDO</div><h1>LA ÚLTIMA<br><em>ZONA</em><span>.</span></h1><p>La estación está vacía. O eso creías.<br>Encuentra los fusibles, activa el generador y escapa antes de que <b>ella</b> te encuentre.</p><div class="instructions"><div><b>WASD / ↑↓</b><span>Caminar</span></div><div><b>ESPACIO</b><span>Apagar / recargar</span></div><div><b>RATÓN / ← →</b><span>Mirar alrededor</span></div></div><div class="mode-buttons"><button id="start">1 JUGADOR <span>→</span></button><button id="coop">2 JUGADORES · MISMO TECLADO <span>→</span></button></div><div class="coop-help">COOPERATIVO LOCAL · P1: WASD + RATÓN (O Q/R) + E · P2: FLECHAS + ENTER<br>COMPARTÍS FUSIBLES Y LINTERNA · ESCAPAD JUNTOS</div><small>RATÓN PARA MIRAR · E PARA INTERACTUAR · ESC PARA PAUSAR</small></div></div>
+    <div class="pause" id="pause" hidden><div><small>SEÑAL INTERRUMPIDA</small><h2>PAUSA</h2><p>Haz clic para volver a capturar el ratón.</p><button id="resume">CONTINUAR →</button><button id="keyboard">JUGAR CON TECLADO</button></div></div>
+    <div class="touch" id="touch" hidden><div class="pad"><button data-key="ArrowUp" aria-label="Arriba">▲</button><div><button data-key="ArrowLeft" aria-label="Girar a la izquierda">◀</button><button data-key="ArrowDown" aria-label="Abajo">▼</button><button data-key="ArrowRight" aria-label="Girar a la derecha">▶</button></div></div><div class="touch-actions"><button id="interactBtn" aria-label="Interactuar">E</button><button class="light-btn" id="lightBtn" aria-label="Encender o apagar linterna">☼</button></div></div>
   </section>
   <footer><span>NO MIRES ATRÁS.</span><span>UNA PEQUEÑA HISTORIA DE TERROR <b>✳</b></span></footer>
 </main><script src="game.js"></script>

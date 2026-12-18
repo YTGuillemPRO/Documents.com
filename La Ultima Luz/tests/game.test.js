@@ -24,8 +24,8 @@ const sandbox = { console, Math, Set, document: { querySelector: element, queryS
   window: { addEventListener() {} }, requestAnimationFrame() {} };
 let source = fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8');
 source = source.replace(/\}\)\(\);\s*$/, `globalThis.testGame = {
-  generate, distances, begin, update, draw, toggle,
-  get state() { return { map, player, monster, fuses, exit, battery, light, running }; },
+  generate, distances, begin, update, draw, toggle, interact,
+  get state() { return { map, player, player2, coop, monster, fuses, exit, generator, powered, battery, light, running, paused }; },
   setElapsed(value) { elapsed = value; }
 }; })();`);
 vm.runInNewContext(source, sandbox);
@@ -38,7 +38,7 @@ for (let i = 0; i < 300; i++) {
   const distances = game.distances(1, 1);
   assert.equal(fuses.length, 3);
   assert.equal(new Set(fuses.map(f => `${f.x},${f.y}`)).size, 3);
-  for (const point of [...fuses, exit]) {
+  for (const point of [...fuses, exit, game.state.generator]) {
     assert.equal(map[point.y][point.x], 0);
     assert.ok(distances[point.y][point.x] >= 0);
   }
@@ -59,6 +59,15 @@ for (const fuse of game.state.fuses) {
   game.update(.01);
 }
 assert.ok(game.state.fuses.every(f => f.taken));
+// The exit stays locked until the generator has been activated.
+game.state.player.x = game.state.exit.x + .5;
+game.state.player.y = game.state.exit.y + .5;
+game.setElapsed(0); game.update(.01);
+assert.equal(game.state.running, true);
+game.state.player.x = game.state.generator.x + .5;
+game.state.player.y = game.state.generator.y + .5;
+game.interact();
+assert.equal(game.state.powered, true);
 game.setElapsed(0);
 game.state.player.x = game.state.exit.x + .5;
 game.state.player.y = game.state.exit.y + .5;
@@ -69,6 +78,18 @@ game.begin();
 assert.equal(game.state.running, true);
 assert.equal(game.state.fuses.filter(f => f.taken).length, 0);
 assert.equal(game.state.battery, 100);
+assert.equal(game.state.powered, false);
+// Pointer-lock mouse look, escape/pause, and keyboard fallback.
+sandbox.document.pointerLockElement = element('#game');
+listeners.pointerlockchange();
+let mouseAngle = game.state.player.angle;
+listeners.mousemove({movementX: 80});
+assert.ok(game.state.player.angle > mouseAngle);
+sandbox.document.pointerLockElement = null;
+listeners.pointerlockchange();
+assert.equal(game.state.paused, true);
+// Start a fresh round to test keyboard controls independently.
+game.begin();
 // Camera controls rotate independently of movement.
 const angle = game.state.player.angle;
 listeners.keydown({key: 'ArrowRight', preventDefault() {}});
@@ -83,4 +104,27 @@ assert.ok(Math.hypot(game.state.player.x - position.x, game.state.player.y - pos
 game.toggle();
 assert.equal(game.state.light, false);
 game.draw();
-console.log('OK: generation, pursuit, victory, restart and flashlight');
+
+// Co-op has independent cameras and shares collection, generator and escape.
+game.begin(true);
+assert.ok(game.state.coop && game.state.player2);
+game.state.monster.x = -10; game.state.monster.y = -10;
+const p1angle = game.state.player.angle, p2angle = game.state.player2.angle;
+listeners.keydown({key: 'ArrowRight', preventDefault() {}}); game.update(.1);
+listeners.keyup({key: 'ArrowRight'});
+assert.equal(game.state.player.angle, p1angle);
+assert.ok(game.state.player2.angle > p2angle);
+for (const fuse of game.state.fuses) {
+  game.setElapsed(0); game.state.player2.x = fuse.x + .5; game.state.player2.y = fuse.y + .5; game.update(.01);
+}
+assert.ok(game.state.fuses.every(f => f.taken));
+game.state.player2.x = game.state.generator.x + .5; game.state.player2.y = game.state.generator.y + .5;
+game.interact(game.state.player2); assert.equal(game.state.powered, true);
+game.setElapsed(0); game.state.player.x = game.state.exit.x + .5; game.state.player.y = game.state.exit.y + .5;
+game.update(.01); assert.equal(game.state.running, true, 'both players must reach the exit');
+game.state.player2.x = game.state.exit.x + .5; game.state.player2.y = game.state.exit.y + .5;
+game.update(.01); assert.equal(game.state.running, false);
+game.begin(true); game.draw();
+game.setElapsed(7); game.state.monster.x = game.state.player2.x; game.state.monster.y = game.state.player2.y;
+game.update(.01); assert.equal(game.state.running, false, 'either player can be caught');
+console.log('OK: solo, co-op, missions, pointer lock, pursuit and restart');
