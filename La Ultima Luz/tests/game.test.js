@@ -7,7 +7,7 @@ const path = require('node:path');
 const gradient = { addColorStop() {} };
 const context = new Proxy({}, { get(target, key) {
   if (key in target) return target[key];
-  if (key === 'createRadialGradient') return () => gradient;
+  if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => gradient;
   return () => {};
 }, set(target, key, value) { target[key] = value; return true; } });
 const elements = new Map();
@@ -19,7 +19,8 @@ function element(selector) {
   });
   return elements.get(selector);
 }
-const sandbox = { console, Math, Set, document: { querySelector: element, querySelectorAll: () => [], addEventListener() {} },
+const listeners = {};
+const sandbox = { console, Math, Set, document: { querySelector: element, querySelectorAll: () => [], addEventListener(type, fn) { listeners[type] = fn; } },
   window: { addEventListener() {} }, requestAnimationFrame() {} };
 let source = fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8');
 source = source.replace(/\}\)\(\);\s*$/, `globalThis.testGame = {
@@ -68,6 +69,17 @@ game.begin();
 assert.equal(game.state.running, true);
 assert.equal(game.state.fuses.filter(f => f.taken).length, 0);
 assert.equal(game.state.battery, 100);
+// Camera controls rotate independently of movement.
+const angle = game.state.player.angle;
+listeners.keydown({key: 'ArrowRight', preventDefault() {}});
+game.update(.1);
+listeners.keyup({key: 'ArrowRight'});
+assert.ok(game.state.player.angle > angle);
+const position = { x: game.state.player.x, y: game.state.player.y };
+listeners.keydown({key: 'w', preventDefault() {}});
+game.update(.1);
+listeners.keyup({key: 'w'});
+assert.ok(Math.hypot(game.state.player.x - position.x, game.state.player.y - position.y) > 0);
 game.toggle();
 assert.equal(game.state.light, false);
 game.draw();
