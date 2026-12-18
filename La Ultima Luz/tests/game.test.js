@@ -5,9 +5,12 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const gradient = { addColorStop() {} };
+const renderedImages = [];
+const images = [];
 const context = new Proxy({}, { get(target, key) {
   if (key in target) return target[key];
   if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => gradient;
+  if (key === 'drawImage') return image => renderedImages.push(image.src || 'floor-surface');
   return () => {};
 }, set(target, key, value) { target[key] = value; return true; } });
 const elements = new Map();
@@ -20,7 +23,8 @@ function element(selector) {
   return elements.get(selector);
 }
 const listeners = {};
-const sandbox = { console, Math, Set, Image: class { constructor() { this.complete = false; } }, document: { querySelector: element, querySelectorAll: () => [], addEventListener(type, fn) { listeners[type] = fn; } },
+const floorContext = { drawImage() {}, getImageData() { return { data: new Uint8ClampedArray(256 * 256 * 4).fill(128) }; }, createImageData(w,h) { return { data: new Uint8ClampedArray(w*h*4) }; }, putImageData() {} };
+const sandbox = { console, Math, Set, Image: class { constructor() { this.complete = false; images.push(this); } }, document: { querySelector: element, querySelectorAll: () => [], createElement() { return { getContext() { return floorContext; } }; }, addEventListener(type, fn) { listeners[type] = fn; } },
   window: { addEventListener() {} }, requestAnimationFrame() {} };
 let source = fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8');
 source = source.replace(/\}\)\(\);\s*$/, `globalThis.testGame = {
@@ -37,6 +41,8 @@ for (let i = 0; i < 300; i++) {
   const { map, fuses, exit } = game.state;
   const distances = game.distances(1, 1);
   assert.equal(fuses.length, 3);
+  assert.ok(map.flat().filter(cell => cell === 0).length > 100, 'cave should contain open chambers');
+  assert.ok(map.some((row, y) => y > 0 && y < map.length - 1 && row.some((cell, x) => x > 0 && x < row.length - 1 && [map[y-1][x], map[y+1][x], row[x-1], row[x+1], cell].every(v => v === 0))), 'cave should not be a one-tile maze');
   assert.equal(new Set(fuses.map(f => `${f.x},${f.y}`)).size, 3);
   const guide = game.guideFor(game.state.player);
   assert.equal(guide.label, 'FUSIBLE');
@@ -136,7 +142,19 @@ game.setElapsed(0); game.state.player.x = game.state.exit.x + .5; game.state.pla
 game.update(.01); assert.equal(game.state.running, true, 'both players must reach the exit');
 game.state.player2.x = game.state.exit.x + .5; game.state.player2.y = game.state.exit.y + .5;
 game.update(.01); assert.equal(game.state.running, false);
-game.begin(true); game.draw();
+game.begin(true);
+// Render a visible three-dimensional companion and the creature in open space.
+for (let y = 1; y < game.state.map.length - 1; y++) for (let x = 1; x < game.state.map[y].length - 1; x++) game.state.map[y][x] = 0;
+game.state.player.x=2.5;game.state.player.y=2.5;game.state.player.angle=0;
+game.state.player2.x=4.5;game.state.player2.y=2.5;
+game.state.monster.x=5.5;game.state.monster.y=2.5;
+for (const img of images) { img.complete=true; img.naturalWidth=256; img.naturalHeight=256; }
+images.find(img=>img.src==='suelo.png').onload();
+images.find(img=>img.src==='roca.png').onload();
+game.draw();
+assert.ok(renderedImages.includes('criatura.png'), 'creature texture is drawn');
+assert.ok(renderedImages.includes('linterna.png'), 'flashlight texture is drawn');
+assert.ok(renderedImages.includes('floor-surface'), 'mud floor is drawn');
 game.setElapsed(7); game.state.monster.x = game.state.player2.x; game.state.monster.y = game.state.player2.y;
 game.update(.01); assert.equal(game.state.running, false, 'either player can be caught');
 console.log('OK: solo, co-op, missions, pointer lock, pursuit and restart');
