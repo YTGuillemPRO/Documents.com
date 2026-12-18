@@ -113,6 +113,9 @@
     .hero-title .line1{display:block;color:var(--text);}
     .hero-title .line2{display:block;background:linear-gradient(135deg,#7c3aed 0%,#a78bfa 40%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
     .hero-sub{color:var(--muted);font-size:16px;max-width:480px;margin:0 auto 36px;line-height:1.7;}
+    .hero-featured{display:table;margin:-12px auto 28px;padding:12px 20px;border:1px solid rgba(182,213,130,.45);border-radius:12px;background:rgba(182,213,130,.1);color:#cce9a7;font-size:14px;font-weight:700;text-decoration:none;transition:background .2s,border-color .2s;}
+    .hero-featured:hover,.hero-featured:focus-visible{background:rgba(182,213,130,.2);border-color:#cce9a7;}
+    body.light-theme .hero-featured{color:#3f6324;background:#edf7e4;border-color:#91b673;}
     .hero-stats{display:inline-flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
     .hero-stat{padding:16px 28px;text-align:center;border-right:1px solid var(--border);}
     .hero-stat:last-child{border-right:none;}
@@ -522,6 +525,7 @@
       <div class="hero-eyebrow"><span class="iconify" data-icon="lucide:ghost" data-width="15"></span>Creado por Gh0st</div>
       <h1 class="hero-title"><span class="line1">Tu portal de</span><span class="line2">juegos infinitos</span></h1>
       <p class="hero-sub">Juega, gana XP, sube de nivel y desbloquea cosméticos épicos.</p>
+      <a class="hero-featured" href="La%20Ultima%20Luz/index.html">👻 Nuevo juego de terror: La última luz →</a>
       <div class="hero-stats">
         <div class="hero-stat"><div class="live-pill"><div class="live-dot"></div><span id="online-count">—</span></div><div class="hero-stat-label">En línea</div></div>
         <div class="hero-stat"><div class="hero-stat-val" id="visits-count">—</div><div class="hero-stat-label">Visitas</div></div>
